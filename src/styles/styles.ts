@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native"
  background: {
     flex: 1,
     width: "100%",
-    backgroundColor: "#0E182D",
+    backgroundColor: "transparent",
   },
 
   container: {
@@ -13,44 +13,42 @@ import { StyleSheet } from "react-native"
   },
 
   containerbottom: {
-    position: "absolute",
     height: 120,
     width: "100%",
     bottom: 0,
     backgroundColor: "#181818",
+    flexDirection : "row",
+    gap:80 ,
+    
+    justifyContent : "center"
   },
 
   user:
   {
-  position: "absolute",
-  bottom : 20,
-  left : 10 ,
   width: 50,
   height: 50,
   borderRadius: 25,
   backgroundColor: "#d1d1d1",
+  alignSelf : "baseline",
+  left: 20,
+  top : 70
   },
 
    ButtomDown:
   {
-  position: "absolute",
-  bottom : 80,
   width: 50,
   height: 50,
-  right : "45%",
   borderRadius: 25,
   backgroundColor: "#e2e2e2",
   },
 
   Buttonright:
   {
-  right : -300,
-  
+
   },
 
     Buttonleft:
   {
-    left : 55,
-    bottom : 50
+    
   }
 })
