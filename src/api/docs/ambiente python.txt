@@ -1,0 +1,11 @@
+1 - instale o env python:
+    python -m venv .venv
+
+2 - ative o env:
+    .venv\Scripts\activate
+
+3 - instale a FastAPI:
+    pip install "fastapi[standard]"
+
+4 - instale o mssql-python:
+    pip install mssql-python

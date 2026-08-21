@@ -1,0 +1,5 @@
+Comando de chamada:
+    uvicorn application.main:app_api --reload --app-dir src/api
+
+Teste exemplo de chamada:
+http://127.0.0.1:8000/health/database
