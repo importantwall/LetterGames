@@ -1,5 +1,5 @@
 import { Button } from "expo-router/build/react-navigation"
-import { StyleSheet } from "react-native"
+import { StyleSheet,View } from "react-native"
  export const styles = StyleSheet.create({
  background: {
     flex: 1,
@@ -9,7 +9,7 @@ import { StyleSheet } from "react-native"
 
   container: {
     height: 150,
-    backgroundColor: "#181818",
+    backgroundColor: "#000000",
   },
 
   containerbottom: {
@@ -25,30 +25,60 @@ import { StyleSheet } from "react-native"
 
   user:
   {
-  width: 50,
-  height: 50,
-  borderRadius: 25,
+  width: 60,
+  height: 60,
+  borderRadius: 35,
   backgroundColor: "#d1d1d1",
-  alignSelf : "baseline",
-  left: 20,
-  top : 70
+  alignSelf : "center",
   },
 
    ButtomDown:
   {
-  width: 50,
-  height: 50,
+  width: 45,
+  height: 45,
+  bottom: 5,
   borderRadius: 25,
   backgroundColor: "#e2e2e2",
+  justifyContent: "center",
+  alignSelf: "center"
   },
 
+  letterStyle:
+  {
+    backgroundColor: "#07132e",
+
+    width: 80,
+  },
+  letterStyleoff:
+  {
+    backgroundColor: "#142447",
+
+    width: 80,
+  },
   Buttonright:
   {
 
   },
 
-    Buttonleft:
+    CardGame:
   {
-    
+    color: "red",
+    backgroundColor: "#142447",
+    height: 260,
+    width: 185,
+    left: 15,
+    top: 15,
+    alignSelf: "center"
+  },
+
+  ImageStyle:
+  {
+    backgroundColor: "red",
+    height: 190,
+    width: 170,
+    alignSelf: "center",
+    position: "absolute",
+    top: 5
+  
   }
 })
