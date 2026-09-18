@@ -17,7 +17,9 @@ export default function home()
       <View style={styles.background}>
     
         <View style={styles.container}>
-          <Image source={require("../../assets/logo.png")} style={{width: 85, height: 85, top: 60}}></Image>
+       
+
+          <Image source={require("../../assets/logo.png")} style={{width: 85, height: 85, top: 30}}></Image>
            
           </View>
     
@@ -55,11 +57,48 @@ export default function home()
         <ImageBackground source={require("../../assets/FundoLetterGames.png")} style={{flex : 1}} resizeMode="cover" >
 
      
-    <View style={{backgroundColor:'transparent',height: 75, width: "100%"}}>
- <Pressable onPress={() => console.log("Opa")} style={styles.user}>
+    <View style={{backgroundColor:'transparent',height: 105, width: "100%"}}>
+
+<Pressable onPress={() => console.log("Opa")} style={styles.user}>
             </Pressable>
+
+            <View style={{justifyContent: "center", width: 115, height : 90, bottom: 75, backgroundColor: ""}}>
+
+
+
+
+
+
+
+
+
+
+
+              
+             
+
+
+              <View style={{top: 5, left: 11, flexDirection: "row"}}><comp.ProgressCircle percentage={100} size={20} strokeWidth={5}></comp.ProgressCircle>
+              <Text style={{fontSize: 15, color: "white", top: 0 , left: 15}}>{25}</Text>
+              
+              </View>
+
+            <View style={{flexDirection: "row"}}>
+              
+          <icons.platina height={25} width={25} style={{bottom: 1 ,left: 7, top: 20}}></icons.platina>
+           <Text style={{fontSize: 15, color: "white", top: 20 , left: 23}}>{12}</Text>
+          </View> 
+          <View style={{flexDirection: "row"}}>
+            <icons.VerificGame height={35} width={35}  style={{left: 3, top: 25}} ></icons.VerificGame>
+            <Text style={{fontSize: 15, color: "white", top: 30 , left: 15}}>{24}</Text>
+          </View>
+         
+           </View>
+   
+
+ 
     </View>
-    
+   
 
 
 <View style={{backgroundColor: "#181818" , width: "100%",height: 20, top:1}}>

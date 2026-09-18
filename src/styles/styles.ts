@@ -8,7 +8,7 @@ import { StyleSheet,View } from "react-native"
   },
 
   container: {
-    height: 150,
+    height: 120,
     backgroundColor: "#000000",
   },
 
@@ -25,9 +25,9 @@ import { StyleSheet,View } from "react-native"
 
   user:
   {
-  width: 60,
-  height: 60,
-  borderRadius: 35,
+  width: 75,
+  height: 75,
+  borderRadius: 55,
   backgroundColor: "#d1d1d1",
   alignSelf : "center",
   },
@@ -73,12 +73,12 @@ import { StyleSheet,View } from "react-native"
 
   ImageStyle:
   {
-    backgroundColor: "red",
-    height: 190,
-    width: 170,
+    backgroundColor: "",
+    height: 170,
+    width: 190,
     alignSelf: "center",
     position: "absolute",
-    top: 5
+    top: 5,
   
   }
 })

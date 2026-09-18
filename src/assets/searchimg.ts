@@ -4,11 +4,19 @@ import BuscarGame from "./BuscarGame.svg";
 import user from "./user.svg";
 import VerificGame from "./VerifedStoryComplete.svg"
 import platina from "./platina.svg"
+import offstar from "./offstar.svg"
+import midstar from "./midStar.svg"
+import fullstar from "./fullstar.svg"
+import GearGame from "./GearGame.svg"
 export const icons = {
   AddGame,
   Bibliotecaicon,
   BuscarGame,
   user,
   VerificGame,
-  platina
+  platina,
+  fullstar,
+  midstar,
+  offstar,
+  GearGame
 };
