@@ -8,6 +8,9 @@ import offstar from "./offstar.svg"
 import midstar from "./midStar.svg"
 import fullstar from "./fullstar.svg"
 import GearGame from "./GearGame.svg"
+import None from "./Nonesvg.svg"
+import midstarghome from "./midstarghome.svg"
+import VerificGameoff from "./VerifedStoryCompleteoff.svg"
 export const icons = {
   AddGame,
   Bibliotecaicon,
@@ -18,5 +21,9 @@ export const icons = {
   fullstar,
   midstar,
   offstar,
-  GearGame
+  GearGame,
+  None,
+  midstarghome,
+  VerificGameoff
+
 };

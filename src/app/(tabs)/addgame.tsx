@@ -7,6 +7,10 @@ import { SteamGameTiny } from "@/api/SteamApi";
 import * as comp from '../../componentes';
 
 
+
+
+
+
 function GameFinds({ games }: { games: SteamGameTiny[] }) {
 
 

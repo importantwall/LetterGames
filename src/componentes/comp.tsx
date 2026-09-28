@@ -1,21 +1,40 @@
-import { View, Text} from 'react-native';
+import { View, Text, Pressable} from 'react-native';
 import { Image } from 'expo-image';
 import{styles} from '../styles/styles'
 import { icons } from "../assets/searchimg";
-
-
+import {router} from 'expo-router'
+import { SteamApi } from "@/api/SteamApi";
+import { SteamGame } from '@/api/SteamApi';
+import { useState } from 'react';
 type Gamepar =
 {
   game : SteamGameTiny;
 };
+var event: Event | undefined
 export function CreateCardTiny({game} : Gamepar)
 {
+
+
+
+function opengame()
+{
+  
+
+router.push({
+  pathname: '/gamePerfil',
+  params: { id: game.id }
+});
+
+
+}
 
 if(!game){return}
   return(
   
     <View style= {{height: 100, width:110, backgroundColor: "#091327", left: 10, paddingTop: 10}}>
+      <Pressable onPress={opengame}>
       <Image source={{uri: game.tiny_image}} style={{height:70, width: 110 }} contentFit="fill"></Image>
+      </Pressable>
     </View>
 
   )
@@ -77,7 +96,7 @@ export function CreateCard() {
 <icons.offstar height={30} width={30} style={{bottom: 5, left: 1}}></icons.offstar>
 <icons.offstar height={30} width={30} style={{bottom: 5, left: 1}}></icons.offstar>
 
-<CreateStars Star={5}>
+<CreateStars Star={4.5}>
 </CreateStars>
         </View>
       
@@ -117,7 +136,7 @@ export function ProgressCircle({
         strokeWidth={strokeWidth}
         fill="none"
       />
-
+      
       <Circle
         cx={size / 2}
         cy={size / 2}
@@ -227,7 +246,7 @@ do{
 
     if (index > Star  && index - 1 < Star )
     {
-     starsval.push(<icons.midstar key={index} height={30} width={30} style={{bottom: 5,right: 7}}></icons.midstar>)
+     starsval.push(<icons.midstarghome key={index} height={30} width={30} style={{bottom: 5,right: 7}}></icons.midstarghome>)
       
       
     }else{
@@ -250,5 +269,51 @@ do{
      </View>
   );
 
+  
 
 }
+
+
+export function ProgressCircleInterac({
+  percentage,
+  size = 100,
+  strokeWidth = 8,
+}: Props) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+
+  const progress = Math.min(Math.max(percentage, 0), 100);
+  const offset = circumference * (1 - progress / 100);
+
+  return (
+    <Svg width={size} height={size}>
+      <Circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        stroke="#E5E5E5"
+        strokeWidth={strokeWidth}
+        fill="none"
+      />
+      <Circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        stroke="#0cac26"
+        strokeWidth={strokeWidth}
+        fill="none"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        strokeLinecap="round"
+        rotation="-90"
+        origin={`${size / 2}, ${size / 2}`}
+        onPressIn={(event)=> {console.log ("")
+        }
+}
+        >
+     </Circle>
+    </Svg>
+  );
+}
+
+

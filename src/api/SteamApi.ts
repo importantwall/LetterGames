@@ -3,29 +3,42 @@ export interface SteamGame {
   name: string;
   short_description: string;
   header_image: string;
+  background: string;
 }
 
 export interface SteamGameTiny {
-  steam_appid: number;
+  id: number;
   name: string;
   short_description: string;
   tiny_image: string;
+
 }
  export class SteamApi{
 
 
 static async getGame(appId: number): Promise<SteamGame | null> {
-  const response = await fetch(
-    `https://store.steampowered.com/api/appdetails?appids=${appId}`
-  );
 
-  const json = await response.json();
+  try {
+    const response = await fetch(
+      `https://store.steampowered.com/api/appdetails?appids=${appId}`
+    );
 
-  if (!json[appId]?.success) {
+    const json = await response.json();
+
+    const result = Object.values(json)[0] as any;
+
+    if (!result?.success || !result.data) {
+      console.log("Jogo não encontrado:", appId);
+      return null;
+    }
+
+
+    return result.data;
+
+  } catch (error) {
+    console.log("Erro:", error);
     return null;
   }
-  console.log(json[appId].data)
-  return json[appId].data;
 }
 
 
