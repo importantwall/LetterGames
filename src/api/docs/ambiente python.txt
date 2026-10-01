@@ -4,8 +4,8 @@
 2 - ative o env:
     .venv\Scripts\activate
 
-3 - instale a FastAPI:
-    pip install "fastapi[standard]"
+3 - instale as dependências da API:
+    pip install -r src/api/requirements.txt
 
-4 - instale o mssql-python:
-    pip install mssql-python
+4 - configure src/api/.env.local a partir de src/api/.env.example.
+    O arquivo local de segredos é ignorado pelo Git.

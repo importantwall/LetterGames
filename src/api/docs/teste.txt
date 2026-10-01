@@ -1,5 +1,5 @@
 Comando de chamada:
-    uvicorn application.main:app_api --reload --app-dir src/api
+    uvicorn application.main:app --reload --app-dir src/api --env-file src/api/.env.local
 
 Teste exemplo de chamada:
 http://127.0.0.1:8000/health/database
