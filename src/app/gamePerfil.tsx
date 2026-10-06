@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { View,Text,ImageBackground, Pressable, TextInput, Alert, KeyboardAvoidingView,Platform, Keyboard} from "react-native";
+import { View,Text,ImageBackground, Pressable, TextInput, Alert, KeyboardAvoidingView,Platform, Keyboard, ScrollView} from "react-native";
 import { Image } from 'expo-image';
 import { SteamApi } from "@/api/SteamApi";
 import { SteamGame } from '@/api/SteamApi';
@@ -9,39 +9,145 @@ import * as comp from '../componentes';
 import * as utils from "../class/utilitys"
 import { icons } from "@/assets/searchimg";
 import {monthname} from "../enums/enums"
- 
+import { query_request } from "@/database/query_Requst";
+import { GameFormat } from "@/class/GameClass";
+ import { Asset } from "expo-asset";
 
 export default function GamePerfil() {
-const { id } = useLocalSearchParams();
-
+const { id, screentype } = useLocalSearchParams();
+//Passar id Do Banco de separada do ID da API
   const stars = [1, 2, 3, 4, 5];
-
   const [game, setGame] = useState<SteamGame | null>(null);
   const [starsnum, setStarsnum] = useState<number>(0);
   const [hourssnum, sethoursnum] = useState<string>("0");
   const [bClickPlan, setbClickPlan] = useState<boolean>(false);
   const [bClickVerif, setbClickVerif] = useState<boolean>(false);
-    const [btextperc, settextperc] = useState<boolean>(false);
+  const [btextperc, settextperc] = useState<boolean>(false);
+  const [dategame, setdategame] = useState<string>(utils.GetCurrectmonthName());
+  const [bfavorit, setfavorit] = useState<boolean>(false);
+  const [btextFix, setbtextFix] = useState<boolean>(false);
+  const [bDeletebtn, setDeletebtn] = useState<boolean>(false);
+  const[bcanscroll, setcansroll] = useState<boolean>(true);
+  const [screentypevar, setscreentype] = useState<string>(String(screentype));
+  const[bselectImage, setbselectImage] = useState<boolean>(true);
+  const[btextEdit, setextEdit] = useState<boolean>(false);
   function CheckStars(num: number) {
+    console.log(num);
     setStarsnum(num);
+  }
+  async function SaveGamefunc()
+  {
+ await query_request.SaveGame(Number(game?.steam_appid),Number(bClickPlan),Number(hourssnum),percentage,Number(bClickVerif),starsnum,dategame,String(game?.header_image),Number(bfavorit),String(game?.name))
+
+   await query_request.GetGamesdebug();
   }
 
   useEffect(() => {
     async function LoadGame() {
       const result = await SteamApi.getGame(Number(id));
-      setGame(result);
-    }
 
+      if(!result)
+      {
+if (screentype === "SearchGameCustom")
+  {
+
+  
+        const fundoUri = Asset.fromModule(
+  require("../assets/FundoLetterGames.png"),
+        ).uri;
+  const Templatenone = Asset.fromModule(
+  require("../assets/None.png")
+  ).uri
+        //Para GamePerfil Custom
+       let resultcustom: SteamGame = {
+       steam_appid: -1,
+       name: "",
+       short_description: "",
+       header_image: Templatenone,
+       background: fundoUri  
+};
+   setbselectImage(false);
+   setextEdit(true);
+//Else Caso seja SearchGameCustomLoad carrega busca e carrega no banco
+  setGame(resultcustom);
+  console.log(game?.steam_appid)
+  } else
+  {
+     const gamecustom : GameFormat | null = await query_request.GetGamesIDCustom(Number(id))
+
+     console.log("ID da Game e isso ai : " + id)
+const fundoUri = Asset.fromModule(
+  require("../assets/FundoLetterGames.png"),
+        ).uri;
+   let resultcustom: SteamGame = {
+       steam_appid: -1,
+       name: String(gamecustom?.nameGame),
+       short_description: "",
+       header_image: String(gamecustom?.imageUri),
+       background: fundoUri  
+  }
+  setGame(resultcustom);
+
+
+ setStarsnum(Number(gamecustom?.rating))
+ setPercentage(Number(gamecustom?.percent_Game))
+ setbClickPlan(Boolean(gamecustom?.plan))
+ setbClickVerif(Boolean(gamecustom?.complete_Game))
+ sethoursnum(String(gamecustom?.hours))
+ setfavorit(Boolean(gamecustom?.favor))
+setdategame(String(gamecustom?.dateaddgame))
+
+
+setDeletebtn(true)
+
+
+
+  }
+      }
+
+    if(screentypevar == "SearchGameLoad")
+{
+ const gameload : GameFormat | null = await query_request.GetGamesID(Number(id))
+ setStarsnum(Number(gameload?.rating))
+ setPercentage(Number(gameload?.percent_Game))
+ setbClickPlan(Boolean(gameload?.plan))
+ setbClickVerif(Boolean(gameload?.complete_Game))
+ sethoursnum(String(gameload?.hours))
+ setfavorit(Boolean(gameload?.favor))
+setdategame(String(gameload?.dateaddgame))
+if( await query_request.CheckGame(Number(gameload?.idAPI)))
+{
+setDeletebtn(true)
+}else
+{
+  setDeletebtn(false)
+}
+
+}
+
+    if(result)
+    {
+  setGame(result);
+    }
+    
+    }
+    //Carregar Dados do Game se ele já estiver adicionado.
+
+    
     LoadGame();
   }, [id]);
 
 
   const [percentage, setPercentage] = useState(0);
 
+
+ 
+
+
 const handleTouchMove = (e: any) => {
+  setcansroll(false);
   const { locationX, locationY } = e.nativeEvent;
 
-  console.log(locationX, locationY);
 // interação com porcetagem
 
    const size = 120;
@@ -67,27 +173,52 @@ const handleTouchMove = (e: any) => {
       style={{
         flex: 1,
         width: "100%",
-        backgroundColor: "red",
+        backgroundColor: "",
       }}
     >
+     
       <ImageBackground
         source={require("../assets/FundoLetterGames.png")}
         style={{ flex: 1 }}
         resizeMode="cover"
       >
-
-        <View style={styles.container}>
+         <ScrollView style={{flex: 1}}
+         scrollEnabled={bcanscroll}
+          contentContainerStyle={{
+    paddingBottom: 200,
+  }} >
+        <View style={{height: "100%"}}>
           <ImageBackground
-            source={{ uri: game?.background }}
+            source={
+          { uri: game?.background }
+  }
             style={{
               height: 318,
               width: 491,
               alignSelf: "center",
             }}
           >
+<Pressable
+onPress={async () => {
+  const img = await utils.ImagerPicker();
+  console.log(game?.header_image);
+  if (img?.uri) {
+    setGame(prev => {
+      if (!prev) return null;
 
-          <Image
-            source={{ uri: game?.header_image }}
+      return {
+        ...prev,
+        header_image: img.uri
+      };
+    });
+  }
+  console.log(game?.header_image);
+}}
+disabled={bselectImage}>
+     <Image
+            source={ 
+      
+           { uri: game?.header_image } }
             style={{
               height: 218,
               width: 400,
@@ -96,9 +227,27 @@ const handleTouchMove = (e: any) => {
             }}
             contentFit="fill"
           />
-
+</Pressable>
           <View style={{backgroundColor: "#0e14473a" ,width: 415, alignSelf: "center" , top: 10 ,borderRadius: 30, boxShadow: "0px 4px 10px rgba(0,0,0,0.5)"}}>
-<Text style={{color: "white", fontSize: 30, textAlign: "center"}} numberOfLines={2} ellipsizeMode="tail">{game?.name}</Text>
+<TextInput
+ style={{color: "white", fontSize: 30, textAlign: "center"}} numberOfLines={2} editable={btextEdit}
+ onChangeText={()=>{console.log("Chamando")}}
+onEndEditing={(event) => {
+  const value = event.nativeEvent.text;
+
+  setGame(prev => {
+    if (!prev) return null;
+
+    return {
+      ...prev,
+      name: value
+    };
+  });
+  console.log(value)
+}}
+ >{game?.name}
+ 
+ </TextInput>
           </View>
 
           </ImageBackground>
@@ -143,23 +292,13 @@ const handleTouchMove = (e: any) => {
 
 
 <View style={{width: 350, height: 50,left: 10}}>
-  <Text style={{fontSize: 20,color: "white",backgroundColor: "#0e14477a", borderRadius: 30, top: 15}}>Data: {utils.GetCurrectmonthName()} </Text>
-</View>
-<View style={{width : 100, height : 50, backgroundColor: "#072b79b2", borderRadius: 30}}>
-  <TextInput style={{color: "white" , alignSelf: "center", fontSize: 20,}}
-   keyboardType="numeric"
-   value={hourssnum}
-  onChangeText={(text)=>{
-     text = utils.formateHourGame(text)    
-     sethoursnum(text);
-  }}
-  
-  
-  ></TextInput>
+  <Text style={{fontSize: 20,color: "white",backgroundColor: "#0e14477a", borderRadius: 30, top: 15}}>Data: {dategame} </Text>
 </View>
 
-<View style={{flexDirection:"row", backgroundColor: "", width: 360 , height: 90,right:35 , top: 100, gap: 20, alignSelf: "center"} }>
-  <View style={{bottom: 0, alignSelf: "center"}}>
+
+
+<View style={{flexDirection:"row", backgroundColor: "#102855", width: 425 , height: 220, gap: 5, alignSelf: "center", justifyContent: "center", borderRadius: 30, boxShadow: "0px 4px 10px rgba(0,0,0,0.5)"} }>
+  <View style={{bottom: 15, alignSelf: "center"}}>
   <Pressable onPress={()=> {setbClickPlan(!bClickPlan)}}>
 
     {bClickPlan == false ?(
@@ -171,11 +310,37 @@ const handleTouchMove = (e: any) => {
    
       
   </Pressable>
+
+  <View style={{width : 100, height : 50, backgroundColor: "#072b79b2", borderRadius: 30, top: 45, flexDirection: "row", justifyContent: "center"}}>
+  <TextInput style={{color: "white" , alignSelf: "center", fontSize: 20,}}
+   keyboardType="decimal-pad"
+   value={hourssnum}
+   onFocus={()=>setbtextFix(true)}
+   onEndEditing={()=>{ 
+    setbtextFix(false);
+    if (hourssnum === ""){sethoursnum("0")
+
+    }}}
+  onChangeText={(text)=>{
+     text = utils.formateHourGame(text)    
+     sethoursnum(text);
+  }}
+  
+  ></TextInput>
+  <Text style={{color: "white"}}>H</Text>
   </View>
 
-<View style={{ bottom: 0, alignSelf: "center" }}>
+  </View>
+
+
+  
+
+<View style={{ bottom: 30, alignSelf: "flex-end"}}
+  
+>
   <Pressable
     onTouchMove={handleTouchMove}
+    onTouchEnd={()=>setcansroll(true)}
   >
     <comp.ProgressCircleInterac
       percentage={percentage}
@@ -242,7 +407,7 @@ text = "0";
  </View>
 </View>
 
-<View style={{bottom: 0, alignSelf: "center"}}>
+<View style={{bottom: 35, alignSelf: "center"}}>
   <Pressable onPress={() => {setbClickVerif(!bClickVerif)}}>
     {bClickVerif == false ? (
  <icons.VerificGameoff height={125} width={125} fill={"#4b4b4b"}></icons.VerificGameoff>
@@ -254,28 +419,117 @@ text = "0";
   
   </Pressable>
   
+
+
+
+  
 </View>
    
   
+
+
+
+
+
+
 </View>
-<View style={{width: 430, height: 195, backgroundColor: "", top: 150}}>
 
 
 
 
-</View>
+<View style={{width: 425, height: 600,backgroundColor: "#102855", borderRadius: 30, boxShadow: "0px 4px 10px rgba(0,0,0,0.5)", top : 10}}>
+
+
+<View>    
+    <ScrollView>
+   <View style={{backgroundColor:"#072b79b2", height: 240, width: 410, alignSelf: "center", borderRadius: 30, top: 5}}>
+
+     <TextInput style={{color: "white", fontSize: 20}} multiline>
+      What is Lorem Ipsum?
+Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.
+     </TextInput>
+
+
+  </View>
+</ScrollView>
+
+
+ <View style={{width: 425, height: 80, backgroundColor: "#072b79b2", flexDirection: "row-reverse", gap: 225, marginTop: 5, alignSelf: "center", justifyContent: "center"}}>
+
+ <View style ={{left: 0, alignSelf:"center"}}>
+  <Pressable
+  onPress={()=> setfavorit(!bfavorit)}>
+    {
+
+      bfavorit == false ? (
+         <icons.favorite height={60} width={60}></icons.favorite>
+      ):(
+         <icons.favorite height={60} width={60} fill={"#2B98FF"}></icons.favorite>
+      )
+    }
+ 
+  </Pressable>
+
+ </View>
+
+
+ <View style={{ }}>
+ <Pressable
+ onPress={ ()=> {
+  SaveGamefunc();
+  Alert.alert("Jogo Salvo")
+ }}>
+<icons.confirm height={80} width={80}>
+
+</icons.confirm>
+
+ </Pressable>
+
+
  </View>
 
 
 
-       
+
+</View>
+{
+  bDeletebtn == true ? (
+
+<Pressable
+onPress={async() => {
+  Alert.alert("Jogo Deletado")
+  if(screentype == "SearchGameLoad")
+  {
+  query_request.Deletegame(Number(game?.steam_appid))
+   }else
+   {
+      query_request.DeletegameCustom(Number(id))
+   }
+
+  }}>
+   <View style={{height: 50, width: 50, backgroundColor: "", marginTop: "50%",alignSelf: "flex-end", right: 10}}>
+<icons.trashicon height={50} width={50}></icons.trashicon>
+   </View>
+  
+</Pressable>
+  ):(
+    <View style={{height: 50, width: 50, backgroundColor: "", marginTop: "50%",alignSelf: "flex-end", right: 10}}></View>
+  )
+}
 
 
+ </View>
 
+</View>
 
  
-      </ImageBackground>
+ </View>
+
+
       
+ </ScrollView>
+
+      </ImageBackground>
     </View>
   );
 }

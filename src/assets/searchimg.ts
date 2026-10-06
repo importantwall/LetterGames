@@ -11,6 +11,9 @@ import GearGame from "./GearGame.svg"
 import None from "./Nonesvg.svg"
 import midstarghome from "./midstarghome.svg"
 import VerificGameoff from "./VerifedStoryCompleteoff.svg"
+import confirm from "./confirm.svg"
+import favorite from "./favorite.svg"
+import trashicon from "./Trash.svg"
 export const icons = {
   AddGame,
   Bibliotecaicon,
@@ -24,6 +27,9 @@ export const icons = {
   GearGame,
   None,
   midstarghome,
-  VerificGameoff
+  VerificGameoff,
+  confirm,
+  favorite,
+  trashicon
 
 };

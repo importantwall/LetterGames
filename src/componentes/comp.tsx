@@ -6,23 +6,35 @@ import {router} from 'expo-router'
 import { SteamApi } from "@/api/SteamApi";
 import { SteamGame } from '@/api/SteamApi';
 import { useState } from 'react';
+import { query_request } from '@/database/query_Requst';
+import { GameFormat } from '@/class/GameClass';
+import * as utils from "../class/utilitys"
 type Gamepar =
 {
   game : SteamGameTiny;
 };
+
+type GameparNor =
+{
+  game : GameFormat;
+};
+
 var event: Event | undefined
 export function CreateCardTiny({game} : Gamepar)
 {
 
 
 
-function opengame()
+ async function opengame()
 {
-  
-
+const val : GameFormat | null = await query_request.GetGamesID(game.id);
+let screentype = "SearchGame";
+if(val?.idAPI === game.id){screentype = "SearchGameLoad"}
 router.push({
   pathname: '/gamePerfil',
-  params: { id: game.id }
+  params: { id: game.id,
+          screentype : screentype,
+          }
 });
 
 
@@ -32,7 +44,7 @@ if(!game){return}
   return(
   
     <View style= {{height: 100, width:110, backgroundColor: "#091327", left: 10, paddingTop: 10}}>
-      <Pressable onPress={opengame}>
+      <Pressable onPress={ async ()=>opengame()}>
       <Image source={{uri: game.tiny_image}} style={{height:70, width: 110 }} contentFit="fill"></Image>
       </Pressable>
     </View>
@@ -44,29 +56,60 @@ if(!game){return}
 
 
  {/*  TODO-> Deixar Parametros para essa função, Progress, statusgames,´platina,time game, data da adição, id buscar ou img */}
-export function CreateCard() {
+export function CreateCard({ game }: GameparNor) {
+
+  if (!game.imageUri) {
+    game.imageUri = utils.nullimage;
+  }
+
+  async function opengameLoad() {
+    let screentype = "SearchGame";
+    console.log(game.idAPI)
+    if (game.idAPI === -1) {
+      screentype = "SearchGameCustomLoad";
+    router.push({
+      pathname: "/gamePerfil",
+      params: {
+        id: game.id,
+        screentype: screentype,
+      }
+    });
+    }else{
+screentype = "SearchGameLoad"
+    router.push({
+      pathname: "/gamePerfil",
+      params: {
+        id: game.idAPI,
+        screentype: screentype,
+      }
+    });
+    }
+     
+  }
   return (
-    <View>
-       {/*  Template Carta Principal */}
+<View>
+       {/*  Verificar se Game vemd e GameCustom para colcoar ferramenta*/}
          {/*  TODO-> Fazer Tipo carte Diferente para Library, if seria utila para aproveitar essa função */}
-     <View  style={styles.CardGame}>
+         <Pressable
+         onPress={ async ()=>opengameLoad()}>
+ <View  style={styles.CardGame}>
 
 
 
 
 
-<View style={{backgroundColor: "transparent", height: 30, width: 185, flexDirection: 'row'}}>
+ <View style={{backgroundColor: "transparent", height: 30, width: 185, flexDirection: 'row'}}>
 
 
 
 
 
 {/* Circulo de % */}
- <ProgressCircle percentage={75} size={35} strokeWidth={5}></ProgressCircle>
+ <ProgressCircle percentage={game.percent_Game} size={35} strokeWidth={5}></ProgressCircle>
 
 
 
-  <StatusGame plan ={true} timegame={256} Endgame={true}></StatusGame>
+  <StatusGame plan ={Boolean(game.plan)} timegame={game.hours} Endgame={Boolean(game.complete_Game)}></StatusGame>
 
 </View>
 
@@ -80,7 +123,7 @@ export function CreateCard() {
 
 
 
-        <Image source={{uri: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/952060/header.jpg?t=1780362329"}} style={styles.ImageStyle} contentFit="fill">
+        <Image source={{uri: game.imageUri}} style={styles.ImageStyle} contentFit="fill">
 
         </Image>
 
@@ -88,7 +131,7 @@ export function CreateCard() {
         
          
       </View>
-        
+        <Text style={{color:"white", bottom: 5, alignSelf: "center"}}>{game.nameGame}</Text>
         <View style={{height: 30,   width: 185, flexDirection: "row", justifyContent: "center"}}>
 <icons.offstar height={30} width={30} style={{bottom: 5, left: 1}}></icons.offstar>
 <icons.offstar height={30} width={30} style={{bottom: 5, left: 1}}></icons.offstar>
@@ -96,11 +139,12 @@ export function CreateCard() {
 <icons.offstar height={30} width={30} style={{bottom: 5, left: 1}}></icons.offstar>
 <icons.offstar height={30} width={30} style={{bottom: 5, left: 1}}></icons.offstar>
 
-<CreateStars Star={4.5}>
+<CreateStars Star={game.rating}>
 </CreateStars>
         </View>
       
      </View>
+     </Pressable>
     </View>
   );
 }
@@ -173,7 +217,7 @@ if(plan && Endgame)
 <View style={{height:25, width: 35, borderRadius: 5, backgroundColor: "#041438", alignSelf: "center", right: 10}}>
   <Text style={{color: "white", fontSize: 10, alignSelf:"center", top:"25%"}}>{infotimegame}</Text>
 </View>
-<icons.platina width={25} height={25} style={{ alignSelf: "center"}} >
+<icons.platina width={25} height={25} fill={"#a2a506"} style={{ alignSelf: "center"}} >
 </icons.platina>
 <icons.VerificGame  width={40} height={40} style={{ bottom: 2}}>
 </icons.VerificGame>

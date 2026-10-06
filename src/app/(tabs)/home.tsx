@@ -3,15 +3,38 @@ import { styles } from "../../styles/styles";
 import { icons } from "../../assets/searchimg";
 import { Background } from "expo-router/build/react-navigation";
 import { Tabs } from "react-native-screens";
-import { useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import * as comp from '../../componentes';
 import { SafeAreaView } from "react-native-safe-area-context";
- 
+import { query_request } from "@/database/query_Requst";
+import { SteamGame } from "@/api/SteamApi";
+import { GameFormat } from "@/class/GameClass";
+import * as utils from "../../class/utilitys"
+import { useFocusEffect } from "expo-router";
+
+
 
 
 export default function home()
 {  const [tab, setTab] = useState("perfil");
    const [clicado, setClicado] = useState(false);
+   const [games, setGames] = useState<GameFormat[]>([]);
+
+    
+         async function RefreshGame() {
+    const result = await query_request.GetGamesDb();
+
+    if (!result) return;
+    
+    setGames(utils.OrderGamesByDate(result));
+  }
+    
+     useFocusEffect(
+    useCallback(() => {
+      RefreshGame();
+    }, [])
+  );
+       console.log(games[0]?.nameGame)
     return(
       
       <View style={styles.background}>
@@ -85,7 +108,7 @@ export default function home()
 
             <View style={{flexDirection: "row"}}>
               
-          <icons.platina height={25} width={25} style={{bottom: 1 ,left: 7, top: 20}}></icons.platina>
+          <icons.platina height={25} width={25} fill={"#a2a506"} style={{bottom: 1 ,left: 7, top: 20}}></icons.platina>
            <Text style={{fontSize: 15, color: "white", top: 20 , left: 23}}>{12}</Text>
           </View> 
           <View style={{flexDirection: "row"}}>
@@ -110,16 +133,12 @@ export default function home()
 <View style ={{flex: 1 , top: 0, backgroundColor: "transparent"}}>
 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{backgroundColor: "trasparent", flex: 1 }} contentContainerStyle={{ paddingEnd: 25}} >
   <View style={{flexDirection: "row", gap: 20,flexWrap: "wrap",flex: 1 }} >
-
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
-
+{games.slice(-5 ).map((game) => (
+  <comp.CreateCard
+    key={game.id}
+    game={game}
+  />
+))}
   </View>
 
 </ScrollView>
@@ -144,12 +163,16 @@ export default function home()
 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex : 1}} contentContainerStyle={{padding: 0, paddingEnd: 25}} >
 
   <View style={{flexDirection: "row", gap: 20,flexWrap: "wrap",flex: 1,backgroundColor:"transparent" }} >
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
- <comp.CreateCard></comp.CreateCard>
 
+{games
+  .filter((game) => game.favor === 1)
+  .slice(-5)
+  .map((game) => (
+    <comp.CreateCard
+      key={game.id}
+      game={game}
+    />
+  ))}
 
   </View>
 

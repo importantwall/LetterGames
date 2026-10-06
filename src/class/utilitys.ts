@@ -1,5 +1,11 @@
 import { monthname } from "@/enums/enums";
-
+import * as ImagePicker from "expo-image-picker";
+import { Asset } from "expo-asset";
+import { query_request } from "@/database/query_Requst";
+import { GameFormat } from "./GameClass";
+export const nullimage = Asset.fromModule(
+  require("../assets/None.png")
+  ).uri
 
 export function GetCurrectmonthName(){
      const date = new Date();
@@ -7,34 +13,76 @@ export function GetCurrectmonthName(){
    return currectdate;
 }
 
+export function StringToDate(dateString: string): Date {
+  const [day, month, year] = dateString.split(" ");
+
+  const monthIndex = monthname[month as keyof typeof monthname];
+
+  return new Date(
+    Number(year),
+    monthIndex,
+    Number(day)
+  );
+}
+
 export function formateHourGame( val :string)
 {
-    let dot = false;
-    let vir = false;
-    let valtarget = val;
-    for( let i = 0; i < val.length; i++)
-    {
-         if(val[i] == '')
-         {
-            return "0";
-         }
+    val = val.replace(",", ".");
 
-        if(val[i] == '.' && dot == true)
-          {
-            
-            console.log("ja tem ponto")
-             return val = "0";
-          }
-          if(val[i] == '.' && dot == false)
-          {
-          
-           dot = true;
+   
+    val = val.replace(/[^0-9.]/g, "");
 
-          }
+   
+    const firstDot = val.indexOf(".");
 
-           
+    if (firstDot !== -1) {
+        val =
+            val.substring(0, firstDot + 1) +
+            val.substring(firstDot + 1).replace(/\./g, "");
+    }
 
+    
+    const parts = val.split(".");
+
+    if (parts.length === 2) {
+        parts[1] = parts[1].substring(0, 2);
+        val = parts[0] + "." + parts[1];
+    }
+
+    const number = Number(val);
+
+    if (!isNaN(number) && number > 9999.99) {
+        return "9999.99";
     }
 
     return val;
+}
+
+export async function ImagerPicker() {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: false,
+    quality: 1,
+  });
+
+  if (!result.canceled) {
+    return result.assets[0];
+  }
+
+  return null;
+}
+ export async function RefreshGame() {
+       const result =  await query_request.GetGamesDb();
+      if(!result){return}
+       return result;
+      
+      }
+
+      export function OrderGamesByDate(games: GameFormat[]): GameFormat[] {
+  return [...games].sort((a, b) => {
+    const dateA = StringToDate(a.dateaddgame);
+    const dateB = StringToDate(b.dateaddgame);
+
+    return dateA.getTime() - dateB.getTime();
+  });
 }
