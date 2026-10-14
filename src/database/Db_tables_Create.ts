@@ -6,7 +6,7 @@ let db: SQLite.SQLiteDatabase | null = null;
 export async function IniDB(){
   try {
     
-  //TODO -> Criar outra Tabela de Usuario com name e Imagem de perfil e total de jogos favoritos, e 100% em jogos e platinas e verificados
+  //TODO -> Criar outra Tabela de Usuario com name e Imagem de perfil e total de jogos favoritos, e 100% em jogos e platinas e verificados | adicionar a descrição
 db = await SQLite.openDatabaseAsync("lettergames.db");
 console.log("Banco aberto");
 await db.execAsync(`
@@ -23,9 +23,20 @@ await db.execAsync(`
     imageUri TEXT NOT NULL, 
     nameGame TEXT NOT NULL
   );
+
+    CREATE TABLE IF NOT EXISTS Reg_User (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nameuser TEXT NOT NULL,
+    imglocal TEXT NOT NULL,
+    plan INTEGER DEFAULT 0,
+    percent_Game INTEGER DEFAULT 0,
+    favor INTEGER INTEGER DEFAULT 0,
+    complete_Game INTEGER DEFAULT 0
+  );
 `
+
 );
-console.log("Tabela criada");
+console.log("Tabelas criada");
 
 return db;
 } catch (error) {

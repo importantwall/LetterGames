@@ -2,14 +2,18 @@ import { monthname } from "@/enums/enums";
 import * as ImagePicker from "expo-image-picker";
 import { Asset } from "expo-asset";
 import { query_request } from "@/database/query_Requst";
-import { GameFormat } from "./GameClass";
+import { GameFormat, UserFormat } from "./GameClass";
+
 export const nullimage = Asset.fromModule(
   require("../assets/None.png")
   ).uri
+export const nullimagePath = "../assets/None.png"
+
+
 
 export function GetCurrectmonthName(){
      const date = new Date();
-   const currectdate =  String(date.getDate()) + " " + String(monthname[date.getMonth() + 1]) + " " +  String(date.getFullYear());
+   const currectdate =  String(date.getDate()) + " " + String(monthname[date.getMonth()]) + " " +  String(date.getFullYear());
    return currectdate;
 }
 

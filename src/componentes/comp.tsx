@@ -1,4 +1,4 @@
-import { View, Text, Pressable} from 'react-native';
+import { View, Text, Pressable, Alert} from 'react-native';
 import { Image } from 'expo-image';
 import{styles} from '../styles/styles'
 import { icons } from "../assets/searchimg";
@@ -17,8 +17,20 @@ type Gamepar =
 type GameparNor =
 {
   game : GameFormat;
+  id : number
 };
 
+type GamesPars = 
+{
+  game : GameFormat[]
+  date: string;
+}
+
+type Timer = 
+{
+  
+  time: Float;
+}
 var event: Event | undefined
 export function CreateCardTiny({game} : Gamepar)
 {
@@ -56,7 +68,7 @@ if(!game){return}
 
 
  {/*  TODO-> Deixar Parametros para essa função, Progress, statusgames,´platina,time game, data da adição, id buscar ou img */}
-export function CreateCard({ game }: GameparNor) {
+export function CreateCard({ game,id }: GameparNor) {
 
   if (!game.imageUri) {
     game.imageUri = utils.nullimage;
@@ -64,8 +76,7 @@ export function CreateCard({ game }: GameparNor) {
 
   async function opengameLoad() {
     let screentype = "SearchGame";
-    console.log(game.idAPI)
-    if (game.idAPI === -1) {
+    if (game.idAPI == -1) {
       screentype = "SearchGameCustomLoad";
     router.push({
       pathname: "/gamePerfil",
@@ -152,6 +163,7 @@ screentype = "SearchGameLoad"
 import Svg, { Circle } from 'react-native-svg';
 import { startTransition } from 'react';
 import { SteamGameTiny } from '@/api/SteamApi';
+import { Float } from 'react-native/Libraries/Types/CodegenTypes';
 
 type Props = {
   percentage: number;
@@ -358,6 +370,171 @@ export function ProgressCircleInterac({
      </Circle>
     </Svg>
   );
+
+
+
+  
 }
 
+export function Librarycards({ game, date }: GamesPars) {
 
+
+ async function opengameLoad(game : GameFormat) {
+    let screentype = "SearchGame";
+    if (game.idAPI == -1) {
+      screentype = "SearchGameCustomLoad";
+    router.push({
+      pathname: "/gamePerfil",
+      params: {
+        id: game.id,
+        screentype: screentype,
+      }
+    });
+    }else{
+screentype = "SearchGameLoad"
+    router.push({
+      pathname: "/gamePerfil",
+      params: {
+        id: game.idAPI,
+        screentype: screentype,
+      }
+    });
+    }
+     
+  }
+
+
+  return (
+    <View
+      style={{
+        width: 430,
+        backgroundColor: "",
+        justifyContent: "center",
+      }}
+    >
+       <View style={{backgroundColor: "#383838"}}>
+<Text style={{ alignSelf: "center", color: "white", fontSize: 20, fontWeight: "bold" }}>
+        {game[0].dateaddgame.slice(2)}
+      </Text>
+       </View>
+
+      
+
+      {game.map((item) => (
+
+        <View
+          key={item.id}
+          style={{
+            width: 400,
+            height: 155,
+            backgroundColor: "#072b79b2",
+            alignSelf: "center",
+            marginTop: 10,
+            marginBottom: 10,
+            flexDirection: "row",
+            gap: 15,
+          }}
+        >
+
+
+
+          <View
+            style={{
+              width: 60,
+              height: 60,
+              backgroundColor: "#4a4b4a",
+              marginTop: 45,
+              justifyContent: "center",
+              borderRadius: 15
+            }}
+            >
+            
+               <Text style={{textAlign: "center", justifyContent: "center", fontSize: 35, color: "white"}}>{item.dateaddgame.slice(0,2)}</Text>
+  
+             
+          </View>
+
+
+
+
+          <View
+            style={{
+              width: 180,
+              height: 100,
+              backgroundColor: "#12387e",
+              marginTop: 25,
+              justifyContent: "center",
+              right: 10
+            }}
+          >
+            <Text style={{ fontSize: 12, alignSelf: "center", color: "white" }}>
+              {item.nameGame}
+            </Text>
+          <Pressable
+          onPress={()=> {opengameLoad(item)}}
+          >
+
+          
+            <Image
+              source={{ uri: item.imageUri }}
+              contentFit="fill"
+              style={{
+                width: 170,
+                height: 79,
+                alignSelf: "center",
+              }}
+            />
+            </Pressable>
+          </View>
+
+          <View
+            style={{
+              height: 100,
+              width: 120,
+              backgroundColor: "",
+              alignSelf: "center",
+            }}
+          >
+            
+              <View style={{flexDirection: "row", justifyContent: "center", marginRight: 100, top: 25}}>
+                <View style={{alignSelf : "center",left: 35}}>
+<ProgressCircle percentage={item.percent_Game} size={30} strokeWidth={7} ></ProgressCircle>
+                </View>
+      
+      <StatusGame  plan={Boolean(item.plan)} timegame={item.hours} Endgame={Boolean(item.complete_Game)} ></StatusGame>
+              </View>
+
+
+
+             <View style={{right: 40, marginTop: 35}}>
+              <View style={{flexDirection: "row"}}>
+                <icons.offstar height={30} width={30} style={{bottom: 5, left: 18}}></icons.offstar>
+                <icons.offstar height={30} width={30} style={{bottom: 5, left: 18}}></icons.offstar>
+                <icons.offstar height={30} width={30} style={{bottom: 5, left: 18}}></icons.offstar>
+                <icons.offstar height={30} width={30} style={{bottom: 5, left: 18}}></icons.offstar>
+                <icons.offstar height={30} width={30} style={{bottom: 5, left: 18}}></icons.offstar>
+              </View>
+<CreateStars Star={item.rating}></CreateStars>
+              </View>
+     
+          </View>
+          
+
+
+
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function PopUp({ time }: Timer)
+{
+  // Fazer Pop como Componente
+  return(
+  
+    <View>
+
+    </View>
+  )
+}

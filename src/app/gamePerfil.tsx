@@ -37,9 +37,9 @@ const { id, screentype } = useLocalSearchParams();
   }
   async function SaveGamefunc()
   {
- await query_request.SaveGame(Number(game?.steam_appid),Number(bClickPlan),Number(hourssnum),percentage,Number(bClickVerif),starsnum,dategame,String(game?.header_image),Number(bfavorit),String(game?.name))
+ await query_request.SaveGame(Number(game?.steam_appid),Number(bClickPlan),Number(hourssnum),percentage,Number(bClickVerif),starsnum,dategame,String(game?.header_image),Number(bfavorit),String(game?.name),Number(id))
 
-   await query_request.GetGamesdebug();
+  await query_request.GetGamesdebug();
   }
 
   useEffect(() => {

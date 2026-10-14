@@ -28,8 +28,8 @@ import { StyleSheet,View } from "react-native"
   width: 75,
   height: 75,
   borderRadius: 55,
-  backgroundColor: "#d1d1d1",
   alignSelf : "center",
+
   },
 
    ButtomDown:

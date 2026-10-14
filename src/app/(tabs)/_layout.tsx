@@ -35,7 +35,7 @@ export default function Layout() {
       }}>
     
   <Tabs.Screen name="index" options={{title: "", tabBarIcon:({})=>(
-    <icons.BuscarGame width={45} height={45}  ></icons.BuscarGame>
+    <icons.GearUser width={45} height={45}  ></icons.GearUser>
   )}}></Tabs.Screen>
 
 

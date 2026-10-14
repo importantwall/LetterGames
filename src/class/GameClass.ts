@@ -11,3 +11,16 @@
   imageUri: string;
   nameGame: string
 }
+
+export type UserFormat ={
+  imglocal: string;
+  nameuser : string
+  plan  : number
+  favor  : number
+  complete_Game   : number
+  percent_Game  : number
+}
+ export class statobjs{
+ static User: UserFormat | null;
+}
+

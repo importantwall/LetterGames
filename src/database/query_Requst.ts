@@ -3,8 +3,8 @@ import { IniDB } from "./Db_tables_Create";
 import * as SQLite from "expo-sqlite"
 import { SteamGame } from "@/api/SteamApi";
 import { Alert } from "react-native";
-import { GameFormat } from "@/class/GameClass";
-
+import { GameFormat, UserFormat } from "@/class/GameClass";
+import { statobjs } from "@/class/GameClass";
 
 
 let db: SQLite.SQLiteDatabase | null = null;
@@ -39,6 +39,23 @@ return false;
   return false
 }
 
+static async CheckGameCustom( idAPI : number) : Promise<boolean>
+{
+  if(db)
+  {
+    const game = await db.getFirstAsync(
+  `SELECT id FROM Reg_Games WHERE id = ?`,
+  [idAPI]
+);
+if(game)
+{
+return true;
+}
+return false;
+  }
+  return false
+}
+
 static async SaveGame(
   idAPI: number,
   plan: number,
@@ -49,7 +66,8 @@ static async SaveGame(
   dateaddgame: string,
   imageURI: string,
   favor: number,
-  nameGame: string
+  nameGame: string, 
+  idcustom: number
 ) {
     
    console.log("Id do Game:" + idAPI)
@@ -63,16 +81,21 @@ static async SaveGame(
    console.log( "Game Favorito" + favor)
 
 
+
+   console.log( "IDCustom" + idcustom)
+
+
 if(db){
 let game = await this.CheckGame(idAPI)
-if(idAPI > -1)
+if(idAPI <= -1)
 {
-game = false;
-}
+// arrumar update de card custom
+} 
 
 
 
-if (game == false) {
+
+if (game == true) {
   Alert.alert("Jogo Atualizado")
 
 await db.runAsync(
@@ -140,6 +163,37 @@ if (db){
   return games;
   }
 }
+
+
+
+static async UpdateUser(UserName : string) {
+if (db){ 
+  await db.runAsync(
+   `UPDATE Reg_User
+  SET nameuser = ?`,
+  [UserName]
+  );
+if (statobjs.User) {
+    statobjs.User.nameuser = String(UserName);
+}
+  }
+}
+
+
+
+
+
+static async DeleteAllGames() {
+console.log("BuscarGames")
+if (db){ 
+  console.log("BuscarGames")
+  const games = await db.execAsync(
+    `DELETE FROM Reg_Games`
+  );
+  return games;
+  }
+}
+
 
 static async UpdateStatus(percent_Game : number, plan: number, complete_Game: number,id: number, favor: number) {
 console.log("BuscarGames")
@@ -235,6 +289,59 @@ if (db){
   return games;
   }
 }
+
+
+
+static async UserCheck(): Promise<number> {
+  if (!db) return 0;
+
+  const result = await db.getFirstAsync<{ existe: number }>(
+    `SELECT EXISTS (SELECT 1 FROM Reg_User) AS existe`
+  );
+
+  console.log(result?.existe ?? 0)
+  return result?.existe ?? 0;
+}
+  
+
+
+
+
+
+
+static async SaveUser(
+  imageURI: string,
+  nameGame: string
+) {
+  if (db) {
+    await db.runAsync(
+      `INSERT INTO Reg_User (
+        imglocal,
+        nameuser
+      )
+      VALUES (?, ?)`,
+      imageURI,
+      nameGame
+    );
+  }
+}
+
+
+static async GetUser(): Promise<UserFormat | null> {
+console.log("BuscarGames")
+if (db){ 
+  console.log("BuscarGames")
+  const User = await db.getFirstAsync<UserFormat>(
+    `SELECT * FROM Reg_User`
+  );
+   console.log(User);
+  return User;
+  }
+console.log("Nulo")
+  return null;
+}
+  
+
 }
 
 
