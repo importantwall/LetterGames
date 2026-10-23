@@ -21,16 +21,16 @@ await db.execAsync(`
     rating REAL DEFAULT 0,
     dateaddgame TEXT NOT NULL,
     imageUri TEXT NOT NULL, 
-    nameGame TEXT NOT NULL
+    nameGame TEXT NOT NULL,
+    reviewdesc TEXT
   );
-
     CREATE TABLE IF NOT EXISTS Reg_User (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nameuser TEXT NOT NULL,
     imglocal TEXT NOT NULL,
     plan INTEGER DEFAULT 0,
     percent_Game INTEGER DEFAULT 0,
-    favor INTEGER INTEGER DEFAULT 0,
+    favor  INTEGER DEFAULT 0,
     complete_Game INTEGER DEFAULT 0
   );
 `

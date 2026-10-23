@@ -9,7 +9,8 @@
   favor: number;
   dateaddgame: string;
   imageUri: string;
-  nameGame: string
+  nameGame: string;
+  reviewdesc : string;
 }
 
 export type UserFormat ={
@@ -19,8 +20,18 @@ export type UserFormat ={
   favor  : number
   complete_Game   : number
   percent_Game  : number
+  reviewdesc : string
 }
+
+
+
+type ExportGameProps = {
+  game: GameFormat | null;
+};
  export class statobjs{
  static User: UserFormat | null;
 }
 
+ export class ShareGameCache{
+ static game: GameFormat | null;
+}

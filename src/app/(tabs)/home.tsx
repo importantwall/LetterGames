@@ -20,7 +20,7 @@ export default function home()
    const [clicado, setClicado] = useState(false);
    const [games, setGames] = useState<GameFormat[]>([]);    
    const [gamesByDate, setGamesByDate] = useState<Record<string, GameFormat[]>>({});
-
+   const [imguser, setimguser] = useState<String>(String(statobjs.User?.imglocal));
    async function AjustGames( gamesdate : GameFormat[]){
 
    
@@ -67,6 +67,11 @@ return result;
      useFocusEffect(
     useCallback(() => {
 async function Load(){
+  if(statobjs.User  && imguser !== String(statobjs.User?.imglocal) )
+  {
+  setimguser(String(statobjs.User?.imglocal))
+  }
+
  const gamesdate = await RefreshGame();
  if(!gamesdate){return}
 AjustGames(gamesdate)
@@ -124,7 +129,7 @@ AjustGames(gamesdate)
     <View style={{backgroundColor:'transparent',height: 105, width: "100%"}}>
 
 <Pressable onPress={() => console.log("Opa")} style={styles.user}>
-  <Image style={{width: 85, height: 85 , borderRadius : 55}} source={{uri: statobjs.User?.imglocal}}></Image>
+  <Image style={{width: 85, height: 85 , borderRadius : 55}} source={{uri: String(imguser)}}></Image>
             </Pressable>
 
             <View style={{justifyContent: "center", width: 115, height : 90, bottom: 75, backgroundColor: ""}}>
@@ -280,9 +285,8 @@ AjustGames(gamesdate)
       )}
     
     {tab === "list" && (
-        <View>
-          <Text>list</Text>
-        </View>
+
+       <View></View>
       )}
     
     

@@ -2,13 +2,18 @@ import { View, Text, Pressable, Alert} from 'react-native';
 import { Image } from 'expo-image';
 import{styles} from '../styles/styles'
 import { icons } from "../assets/searchimg";
-import {router} from 'expo-router'
+import {Color, router} from 'expo-router'
 import { SteamApi } from "@/api/SteamApi";
 import { SteamGame } from '@/api/SteamApi';
 import { useState } from 'react';
 import { query_request } from '@/database/query_Requst';
 import { GameFormat } from '@/class/GameClass';
 import * as utils from "../class/utilitys"
+import {ImageBackground} from "react-native";
+import { useRef } from 'react';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
+import { UserFormat, statobjs } from "@/class/GameClass";
 type Gamepar =
 {
   game : SteamGameTiny;
@@ -74,6 +79,7 @@ export function CreateCard({ game,id }: GameparNor) {
     game.imageUri = utils.nullimage;
   }
 
+  console.log("Plan esta assim:" + game.plan + "Endgame Ta Assim" + game.complete_Game)
   async function opengameLoad() {
     let screentype = "SearchGame";
     if (game.idAPI == -1) {
@@ -87,6 +93,7 @@ export function CreateCard({ game,id }: GameparNor) {
     });
     }else{
 screentype = "SearchGameLoad"
+console.log(game)
     router.push({
       pathname: "/gamePerfil",
       params: {
@@ -212,68 +219,195 @@ export function ProgressCircle({
 
  {/*  Status de Conquista e finalização do modo historia*/}
 type StatGame = {
-  plan : boolean;
+  plan: number | boolean;
   timegame: number;
-  Endgame?: boolean;
+  Endgame: number | boolean;
 };
-export function StatusGame({plan,timegame,Endgame} : StatGame)
 
 
-{
 
-  const infotimegame = timegame + "H"
-if(plan && Endgame)
-{
-  return <View style={{height: 35 , width: 100, backgroundColor: "transparent", left: 56, flexDirection: "row", gap: 0}}>
-
-<View style={{height:25, width: 35, borderRadius: 5, backgroundColor: "#041438", alignSelf: "center", right: 10}}>
-  <Text style={{color: "white", fontSize: 10, alignSelf:"center", top:"25%"}}>{infotimegame}</Text>
-</View>
-<icons.platina width={25} height={25} fill={"#a2a506"} style={{ alignSelf: "center"}} >
-</icons.platina>
-<icons.VerificGame  width={40} height={40} style={{ bottom: 2}}>
-</icons.VerificGame>
-</View>
+type StatGameShare = {
+  plan: number | boolean;
+  timegame: number;
+  Endgame: number | boolean;
+  percentage: number;
+};
 
 
+export function StatusGame({ plan, timegame, Endgame }: StatGame) {
+
+
+  console.log("OLha como plan está:::" + plan)
+  const isPlan = plan === true || plan === 1;
+  const isEndgame = Endgame === true || Endgame === 1;
+
+  const infotimegame = `${timegame}H`;
+
+  return (
+    <View
+      style={{
+        height: 35,
+        width: 100,
+        backgroundColor: "transparent",
+        left: 56,
+        flexDirection: "row",
+        gap: 0,
+      }}
+    >
+      <View
+        style={{
+          height: 25,
+          width: 35,
+          borderRadius: 5,
+          backgroundColor: "#041438",
+          alignSelf: "center",
+          right: 10,
+        }}
+      >
+        <Text
+          style={{
+            color: "white",
+            fontSize: 10,
+            alignSelf: "center",
+            top: "25%",
+          }}
+        >
+          {infotimegame}
+        </Text>
+      </View>
+
+      {isPlan && (
+        <icons.platina
+          width={25}
+          height={25}
+          fill={isPlan ? "#a2a506" : "#a2a50600"}
+          style={{ alignSelf: "center" }}
+        />
+      )}
+
+      {isEndgame && (
+        <icons.VerificGame
+          width={40}
+          height={40}
+          style={{ bottom: 2 }}
+        />
+      )}
+    </View>
+  );
 }
 
-if(plan === false && Endgame === true)
-{
- return <View style={{height: 35 , width: 100, backgroundColor: "transparent", left: 56, flexDirection: "row", gap: 0}}>
 
-<View style={{height:25, width: 35, borderRadius: 5, backgroundColor: "#041438", alignSelf: "center", right: 10}}>
-  <Text style={{color: "white", fontSize: 10, alignSelf:"center", top:"25%"}}>{infotimegame}</Text>
+
+
+
+
+
+
+export function StatusGameShare({ plan, timegame, Endgame,percentage }: StatGameShare) {
+
+
+  console.log("OLha como plan está:::" + plan)
+  const isPlan = plan === true || plan === 1;
+  const isEndgame = Endgame === true || Endgame === 1;
+
+  const infotimegame = `${timegame}H`;
+
+  return (
+    <View
+      style={{
+        height: 35,
+        width: 100,
+        backgroundColor: "transparent",
+        left: 0,
+        flexDirection: "row",
+        gap: 14,
+  
+      }}
+    >
+
+
+
+      <View>
+        <View style={{height: 100, width: 100, backgroundColor: "#0F1A36", borderRadius: 30, justifyContent: "center"}}>
+        <icons.platina
+          width={80}
+          height={80}
+          fill={isPlan ? "#a2a506" : "#292929"}
+          style={{alignSelf: "center"}}
+        />
+       </View>
+       <Text style={{color: "white", alignSelf: "center", fontSize: 15}}>Platina</Text>
+        </View>
+        
+
+<View>
+<View style= {{height: 100, width: 100, backgroundColor: "#0F1A36", borderRadius: 30, justifyContent: "center"}}>
+  <View style={{alignSelf: "center"}}>
+<ProgressCircle percentage={percentage} size={60} strokeWidth={13}  ></ProgressCircle>
+  </View>
+<Text style={{color: "white", top: 10, fontSize: 17, alignSelf: "center"}}>{percentage}%</Text>
 </View>
-<icons.VerificGame  width={40} height={40} style={{ bottom: 2}}>
-</icons.VerificGame>
+
+<Text style={{color: "white", alignSelf: "center", fontSize: 15}}>Progresso</Text>
 </View>
+      
+
+    {isEndgame == false ? (
+  <View style= {{height: 100, width: 100, backgroundColor: "#0F1A36", borderRadius: 30, right: 5 }}>
+        <icons.VerificGameoff
+          width={100}
+          height={100}
+          style={{ bottom: 0 }}
+        />
+        <Text style={{color: "white", alignSelf: "center", fontSize: 15}}>Modo Historia</Text>
+        </View>
+ 
+    ):(
+  <View style= {{height: 100, width: 100, backgroundColor: "#0F1A36", borderRadius: 30, right: 5 }}>
+        <icons.VerificGame
+          width={100}
+          height={100}
+          style={{ bottom: 0 }}
+        />
+        <Text style={{color: "white", alignSelf: "center", fontSize: 15}}>Modo Historia</Text>
+        </View>
+    )}
+    
+<View
+        style={{
+          height: 100,
+          width: 100,
+          borderRadius: 30,
+          backgroundColor: "#041438",
+          right: 10,
+        }}
+      >
+        <Text
+          style={{
+            color: "white",
+            fontSize: 35,
+            alignSelf: "center",
+            top: "25%",
+          }}
+        >
+          {infotimegame}
+        </Text>
+      </View>
+
+
+
+    </View>
+  );
 }
 
 
 
-if(plan === true && Endgame === false)
-{
- return <View style={{height: 35 , width: 100, backgroundColor: "transparent", left: 56, flexDirection: "row", gap: 0}}>
 
-<View style={{height:25, width: 35, borderRadius: 5, backgroundColor: "#041438", alignSelf: "center", right: 10}}>
-  <Text style={{color: "white", fontSize: 10, alignSelf:"center", top:"25%"}}>{infotimegame}</Text>
-</View>
-<icons.platina width={25} height={25} style={{ alignSelf: "center"}} >
-</icons.platina>
-</View>
-}
 
-if(plan === false && Endgame === false)
-{
- return <View style={{height: 35 , width: 100, backgroundColor: "transparent", left: 56, flexDirection: "row", gap: 0}}>
 
-<View style={{height:25, width: 35, borderRadius: 5, backgroundColor: "#041438", alignSelf: "center", right: 10}}>
-  <Text style={{color: "white", fontSize: 10, alignSelf:"center", top:"25%"}}>,{infotimegame}</Text>
-</View>
-</View>
-}
-}
+
+
+
 
  {/*  Criar  as Estrelas*/}
 type Stars = {
@@ -536,5 +670,166 @@ export function PopUp({ time }: Timer)
     <View>
 
     </View>
+  )
+}
+
+
+
+
+export function CreateStarsShare({Star} : Stars)
+{
+  if (Star > 5 )
+  {
+    Star = 5;
+  }
+
+  if (Star <= 0 )
+  {
+    return <View style={{position: "absolute", left: 17, flexDirection: "row"}}></View>
+  }
+  const starsval =[];
+  let index = 0;
+
+do{
+   index++;
+      
+  
+
+    if (index > Star  && index - 1 < Star )
+    {
+     starsval.push(<icons.midstarghome key={index} height={80} width={80} style={{bottom: 5,right: 37}}></icons.midstarghome>)
+      
+      
+    }else{
+      starsval.push(<icons.fullstar key={index} height={80} width={80} style={{bottom: 5, right: 16}}></icons.fullstar>)
+    }
+  
+} while (index < Star);
+
+
+
+
+ 
+
+
+
+  return(
+  
+    <View style={{position: "absolute", left: 17, flexDirection: "row"}}>
+      {starsval}
+     </View>
+  );
+
+  
+
+}
+
+type ExportGameProps = {
+  game: GameFormat | null;
+};
+export function ExportGame( game : ExportGameProps)
+{
+  const cardRef = useRef<View>(null);
+ const [btnshare,setbtnshare] = useState<boolean>(true);
+
+
+ async function Compartilhar() {
+  try {
+    setbtnshare(false);
+
+    // Aguarda o componente atualizar antes da captura
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+
+    if (!cardRef.current) return;
+
+    const uri = await captureRef(cardRef, {
+      format: "png",
+      quality: 1,
+    });
+
+    await Sharing.shareAsync(uri, {
+      mimeType: "image/png",
+      dialogTitle: "Compartilhar jogo",
+    });
+  } catch (error) {
+    console.error(error);
+    Alert.alert("Erro", "Não foi possível compartilhar a imagem.");
+  } finally {
+    setbtnshare(true);
+  }
+}
+
+
+
+
+
+
+  return(
+
+<View ref={cardRef} style={{flex: 1}} collapsable={false}>
+ <ImageBackground source={require("../assets/FundoLetterGames.png")} style={{flex : 1}} resizeMode="cover">
+
+<View style={{flex: 0,backgroundColor: "", width: "auto", height: "25%", justifyContent: "center"}}>
+
+<View style={{height: 100, width: 100,backgroundColor: "green", alignSelf: "center", borderRadius: 50, top: 65}}>
+  
+
+
+  <Image style={{flex: 1, borderRadius: 50}} source={{uri : statobjs.User?.imglocal}}></Image>
+
+</View>
+
+
+
+
+
+</View>
+
+
+
+<View style={{flex: 0,backgroundColor: "", width:250 , height: 250,justifyContent: "center"}}>
+ <View style={{backgroundColor: "", width: 417, height: 230,borderRadius: 30, left: 10}}>
+  <Image source={{ uri: game.game?.imageUri}} style={{flex: 1, borderRadius: 30}}></Image>
+
+ </View>
+</View>
+
+<View style={{flex: 0,backgroundColor: "", width: "auto" , height: "43%"}}>
+
+<Text style={{color: "white",fontSize: 35, left: 10, marginBottom: 10}}>{game.game?.nameGame}</Text>
+<View style={{flex: 1, backgroundColor: ""}}>
+
+<StatusGameShare plan={Boolean(game.game?.plan)} Endgame={Boolean(game.game?.complete_Game)} timegame={Number(game.game?.hours)} percentage={Number(game.game?.percent_Game)}></StatusGameShare>
+
+
+</View>
+<View style={{flex: 1, backgroundColor: ""}}>
+
+
+ <View style={{height: 30,   width: 185, flexDirection: "row", left: 10}}>
+<icons.offstar height={80} width={80} style={{bottom: 5, left: 1}}></icons.offstar>
+<icons.offstar height={80} width={80} style={{bottom: 5, left: 1}}></icons.offstar>
+<icons.offstar height={80} width={80} style={{bottom: 5, left: 1}}></icons.offstar>
+<icons.offstar height={80} width={80} style={{bottom: 5, left: 1}}></icons.offstar>
+<icons.offstar height={80} width={80} style={{bottom: 5, left: 1}}></icons.offstar>
+
+<CreateStarsShare Star={Number(game.game?.rating)}>
+</CreateStarsShare>
+        </View>
+</View>
+
+{
+  btnshare && (
+ <Pressable onPress={ async()=>{ console.log("Export"); Compartilhar()}} style={{height: 50, width: 50, alignSelf: "center"}}>
+<icons.repost height={70} width={70} style={{right: 15,}}></icons.repost>
+ </Pressable>
+  )
+}
+
+
+</View>
+ </ImageBackground>
+</View>
+
   )
 }

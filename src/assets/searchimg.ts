@@ -15,6 +15,7 @@ import confirm from "./confirm.svg"
 import favorite from "./favorite.svg"
 import trashicon from "./Trash.svg"
 import GearUser from "./Configuser.svg"
+import repost from "./repost.svg"
 export const icons = {
   AddGame,
   Bibliotecaicon,
@@ -32,5 +33,6 @@ export const icons = {
   confirm,
   favorite,
   trashicon,
-  GearUser
+  GearUser,
+  repost
 };

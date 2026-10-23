@@ -12,6 +12,10 @@ import {monthname} from "../enums/enums"
 import { query_request } from "@/database/query_Requst";
 import { GameFormat } from "@/class/GameClass";
  import { Asset } from "expo-asset";
+import {router} from 'expo-router'
+import { useRef } from 'react';
+import { captureRef } from 'react-native-view-shot';
+import { ShareGameCache } from "@/class/GameClass";
 
 export default function GamePerfil() {
 const { id, screentype } = useLocalSearchParams();
@@ -31,13 +35,15 @@ const { id, screentype } = useLocalSearchParams();
   const [screentypevar, setscreentype] = useState<string>(String(screentype));
   const[bselectImage, setbselectImage] = useState<boolean>(true);
   const[btextEdit, setextEdit] = useState<boolean>(false);
+    const [reviewtext, setreviewtext] = useState<string>("");
+    const cardRef = useRef<View>(null);
   function CheckStars(num: number) {
     console.log(num);
     setStarsnum(num);
   }
   async function SaveGamefunc()
   {
- await query_request.SaveGame(Number(game?.steam_appid),Number(bClickPlan),Number(hourssnum),percentage,Number(bClickVerif),starsnum,dategame,String(game?.header_image),Number(bfavorit),String(game?.name),Number(id))
+ await query_request.SaveGame(Number(game?.steam_appid),Number(bClickPlan),Number(hourssnum),percentage,Number(bClickVerif),starsnum,dategame,String(game?.header_image),Number(bfavorit),String(game?.name),Number(id),String(reviewtext))
 
   await query_request.GetGamesdebug();
   }
@@ -88,7 +94,7 @@ const fundoUri = Asset.fromModule(
   }
   setGame(resultcustom);
 
-
+//Buscar Dados de Jogos Custom no Banco com id -1
  setStarsnum(Number(gamecustom?.rating))
  setPercentage(Number(gamecustom?.percent_Game))
  setbClickPlan(Boolean(gamecustom?.plan))
@@ -96,10 +102,9 @@ const fundoUri = Asset.fromModule(
  sethoursnum(String(gamecustom?.hours))
  setfavorit(Boolean(gamecustom?.favor))
 setdategame(String(gamecustom?.dateaddgame))
-
-
+setreviewtext(String(gamecustom?.reviewdesc))
+ShareGameCache.game = gamecustom;
 setDeletebtn(true)
-
 
 
   }
@@ -107,7 +112,10 @@ setDeletebtn(true)
 
     if(screentypevar == "SearchGameLoad")
 {
+  // Buscar Game que da Steam APi no bando sqlite
  const gameload : GameFormat | null = await query_request.GetGamesID(Number(id))
+ if(gameload)
+ {
  setStarsnum(Number(gameload?.rating))
  setPercentage(Number(gameload?.percent_Game))
  setbClickPlan(Boolean(gameload?.plan))
@@ -115,9 +123,13 @@ setDeletebtn(true)
  sethoursnum(String(gameload?.hours))
  setfavorit(Boolean(gameload?.favor))
 setdategame(String(gameload?.dateaddgame))
+setreviewtext(gameload.reviewdesc)
+ShareGameCache.game = gameload;
+}
 if( await query_request.CheckGame(Number(gameload?.idAPI)))
 {
 setDeletebtn(true)
+
 }else
 {
   setDeletebtn(false)
@@ -444,9 +456,8 @@ text = "0";
     <ScrollView>
    <View style={{backgroundColor:"#072b79b2", height: 240, width: 410, alignSelf: "center", borderRadius: 30, top: 5}}>
 
-     <TextInput style={{color: "white", fontSize: 20}} multiline>
-      What is Lorem Ipsum?
-Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.
+     <TextInput style={{color: "white", fontSize: 20}} multiline value={reviewtext} onChangeText={(valor) => {setreviewtext(utils.LimitarTexto(valor)); console.log(reviewtext)}} placeholder="Qual é sua review sobre o jogo">
+ 
      </TextInput>
 
 
@@ -477,7 +488,6 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
  <Pressable
  onPress={ ()=> {
   SaveGamefunc();
-  Alert.alert("Jogo Salvo")
  }}>
 <icons.confirm height={80} width={80}>
 
@@ -492,6 +502,7 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
 
 
 </View>
+
 {
   bDeletebtn == true ? (
 
@@ -501,22 +512,53 @@ onPress={async() => {
   if(screentype == "SearchGameLoad")
   {
   query_request.Deletegame(Number(game?.steam_appid))
+  query_request.UpdateStatusDel(percentage === 100 ? 1 : 0,Number(bClickPlan),Number(bClickVerif),Number(bfavorit))
    }else
    {
       query_request.DeletegameCustom(Number(id))
+      query_request.UpdateStatusDel(percentage === 100 ? 1 : 0,Number(bClickPlan),Number(bClickVerif),Number(bfavorit))
    }
 
   }}>
    <View style={{height: 50, width: 50, backgroundColor: "", marginTop: "50%",alignSelf: "flex-end", right: 10}}>
 <icons.trashicon height={50} width={50}></icons.trashicon>
    </View>
-  
+
 </Pressable>
+
+
+
+
   ):(
     <View style={{height: 50, width: 50, backgroundColor: "", marginTop: "50%",alignSelf: "flex-end", right: 10}}></View>
   )
 }
 
+{
+  bDeletebtn == true ? (
+
+<Pressable
+onPress={async() => {
+
+  console.log("Compartilhar")
+
+
+router.push('/ShareGame')
+
+  }}>
+   <View style={{height: 50, width: 50, backgroundColor: "0", marginTop: "0%", left: 20, bottom: 45}}>
+<icons.repost height={50} width={50}></icons.repost>
+   </View>
+
+</Pressable>
+
+
+
+
+  ):(
+    <View style={{height: 50, width: 50, backgroundColor: "red", marginTop: "50%",alignSelf: "flex-end", right: 10}}></View>
+  )
+}
 
  </View>
 

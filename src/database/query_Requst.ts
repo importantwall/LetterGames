@@ -67,7 +67,8 @@ static async SaveGame(
   imageURI: string,
   favor: number,
   nameGame: string, 
-  idcustom: number
+  idcustom: number,
+  reviewdesc: string
 ) {
     
    console.log("Id do Game:" + idAPI)
@@ -89,25 +90,47 @@ if(db){
 let game = await this.CheckGame(idAPI)
 if(idAPI <= -1)
 {
-// arrumar update de card custom
+
 } 
-
-
+//Ajustar Adição de status
 
 
 if (game == true) {
   Alert.alert("Jogo Atualizado")
+  const game : GameFormat | null  = await this.GetGamesID(idAPI)
+  console.log("Pegou o GAME!!!")
+  if(game)
+    {
+
+    await this.UpdateStatusUpdate(percent_Game === 100 ? 1 : 0,plan,complete_Game,favor,game)
+    } 
+
+
 
 await db.runAsync(
   `UPDATE Reg_Games
-  SET plan = ?,hours = ?, percent_Game = ?, favor = ?,complete_Game = ?, rating = ?
+  SET plan = ?,hours = ?, percent_Game = ?, favor = ?,complete_Game = ?, rating = ?, reviewdesc = ?
   WHERE idAPI = ?`,
-  [plan,hours,percent_Game,favor,complete_Game,rating,idAPI]
+  [plan,hours,percent_Game,favor,complete_Game,rating,reviewdesc,idAPI]
 )
-
+Alert.alert("Jogo Alterado")
 
   return;
    }
+
+    if(statobjs.User)
+ {
+if(percent_Game == 100)
+{
+ 
+  
+ await query_request.UpdateStatus(1,plan,complete_Game,favor)
+  
+
+}else{
+ await query_request.UpdateStatus(0,plan,complete_Game,favor)
+}
+ }
 
   await db.runAsync(
     `
@@ -122,9 +145,10 @@ await db.runAsync(
       rating,
       dateaddgame,
       imageUri,
-      nameGame
+      nameGame,
+      reviewdesc
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     
     idAPI,
     plan,
@@ -135,7 +159,8 @@ await db.runAsync(
     rating,
     dateaddgame,
     imageURI,
-    nameGame
+    nameGame,
+    reviewdesc
   );
   }
 }
@@ -180,6 +205,24 @@ if (statobjs.User) {
 }
 
 
+static async UpdateUserImg(img : string) {
+if (db){ 
+  await db.runAsync(
+   `UPDATE Reg_User
+  SET imglocal = ?`,
+  [img]
+  );
+if (statobjs.User) {
+    statobjs.User.imglocal = String(img);
+}
+  }
+}
+
+
+
+
+
+
 
 
 
@@ -194,19 +237,120 @@ if (db){
   }
 }
 
+static async UpdateStatus(
+  percent_Game: number,
+  plan: number,
+  complete_Game: number,
+  favor: number
+) {
+  if (!db) return;
 
-static async UpdateStatus(percent_Game : number, plan: number, complete_Game: number,id: number, favor: number) {
-console.log("BuscarGames")
-if (db){ 
-  console.log("BuscarGames")
-  const games = await db.getAllAsync<SteamGame>(
-    `UPDATE Reg_Profil
-     SET plan = plan + ?,percent = percent + ?,complete = complete + ?, favor = favor + ?
-     WHERE id = ?`,
-    [id]
+  await db.runAsync(
+    `UPDATE Reg_User
+     SET plan = plan + ?,
+         percent_Game = percent_Game + ?,
+         complete_Game = complete_Game + ?,
+         favor = favor + ?`,
+    [plan, percent_Game, complete_Game, favor]
   );
-   console.log(games);
-  return games;
+
+  if (statobjs.User) {
+    statobjs.User.plan += plan;
+    statobjs.User.percent_Game += percent_Game;
+    statobjs.User.complete_Game += complete_Game;
+    statobjs.User.favor += favor;
+  }
+}
+
+
+static async UpdateStatusDel(
+  percent_Game: number,
+  plan: number,
+  complete_Game: number,
+  favor: number
+) {
+  if (!db) return;
+
+  await db.runAsync(
+    `UPDATE Reg_User
+     SET plan = plan - ?,
+         percent_Game = percent_Game - ?,
+         complete_Game = complete_Game - ?,
+         favor = favor - ?`,
+    [plan, percent_Game, complete_Game, favor]
+  );
+
+  if (statobjs.User) {
+    statobjs.User.plan -= plan;
+    statobjs.User.percent_Game -= percent_Game;
+    statobjs.User.complete_Game -= complete_Game;
+    statobjs.User.favor -= favor;
+  }
+}
+
+
+
+static async UpdateStatusReset(
+) {
+  if (!db) return;
+
+  await db.runAsync(
+    `UPDATE Reg_User
+     SET plan = 0,
+         percent_Game = 0,
+         complete_Game = 0,
+         favor =  0`
+  );
+
+  if (statobjs.User) {
+    statobjs.User.plan = 0;
+    statobjs.User.percent_Game = 0;
+    statobjs.User.complete_Game = 0;
+    statobjs.User.favor = 0;
+  }
+}
+
+
+static async UpdateStatusUpdate(
+  percent_Game: number,
+  plan: number,
+  complete_Game: number,
+  favor: number,
+  game: GameFormat
+) {
+  if (!db) return;
+
+ const diffPercent =
+  (percent_Game === 1 ? 1 : 0) -
+  (game.percent_Game === 100 ? 1 : 0);
+  const diffPlan = plan - game.plan;
+  const diffComplete = complete_Game - game.complete_Game;
+  const diffFavor = favor - game.favor;
+
+  await db.runAsync(
+    `UPDATE Reg_User
+     SET plan = MAX(-1, plan + ?),
+         percent_Game = MAX(-1, percent_Game + ?),
+         complete_Game = MAX(-1, complete_Game + ?),
+         favor = MAX(-1, favor + ?)`,
+    [diffPlan, diffPercent, diffComplete, diffFavor]
+  );
+
+  if (statobjs.User) {
+    const changes = {
+      plan: diffPlan,
+      percent_Game: diffPercent,
+      complete_Game: diffComplete,
+      favor: diffFavor,
+    };
+
+    for (const key of Object.keys(changes) as (keyof typeof changes)[]) {
+      const diff = changes[key];
+
+      if (diff !== 0) {
+        statobjs.User[key] = Math.max(-1, statobjs.User[key] + diff);
+      }
+    }
   }
 }
 

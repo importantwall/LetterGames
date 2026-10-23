@@ -29,6 +29,19 @@ export function StringToDate(dateString: string): Date {
   );
 }
 
+
+export function LimitarTexto(texto: string): string {
+  return texto
+    // Remove caracteres de controle nocivos
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+
+    // Remove espaços repetidos
+    .replace(/\s+/g, " ")
+
+    // Limita a 250 caracteres
+    .slice(0, 250);
+}
+
 export function formateHourGame( val :string)
 {
     val = val.replace(",", ".");
